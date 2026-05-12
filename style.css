@@ -249,9 +249,20 @@ html.js .reveal.is-visible {
   inset: 0 0 auto 0;
   z-index: 900;
   background: rgba(5, 5, 5, 0.78);
+  border-bottom: 1px solid var(--border);
+  /* NOTE: backdrop-filter は ::before に置く。
+     #header に直接付けると fixed 子要素（.nav-links）の包含ブロックが
+     #header になり、フルスクリーンメニューが正しく開かなくなるため。 */
+}
+
+#header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   backdrop-filter: blur(18px) saturate(160%);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border-bottom: 1px solid var(--border);
+  pointer-events: none;
 }
 
 .nav-container {
@@ -1868,6 +1879,31 @@ html.js .reveal.is-visible {
     gap: 6px;
     margin: 0 0 24px;
   }
+  /* モバイル時は横長カードにして縦の冗長さを解消 */
+  .aida-step {
+    min-height: auto;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+  }
+  .aida-step__head {
+    grid-column: 1 / -1;       /* ヘッダーは全幅 */
+    padding: 8px 12px;
+    font-size: 0.72rem;
+  }
+  .aida-step__jp {
+    padding: 14px 8px 14px 20px;
+    font-size: 1.6rem;
+    justify-self: start;
+    align-self: center;
+    white-space: nowrap;       /* 「きっかけ」など折り返しを防ぐ */
+  }
+  .aida-step__icons {
+    padding: 0 16px;
+    align-self: center;
+    justify-self: end;
+    min-width: 100px;          /* アイコン無しでも横スペース確保 */
+    min-height: 40px;
+  }
   .aida-arrow {
     transform: rotate(90deg);
     padding: 4px 0;
@@ -1934,11 +1970,15 @@ html.js .reveal.is-visible {
     display: none;
     position: fixed;
     inset: 64px 0 0 0;
-    background: rgba(5, 5, 5, 0.97);
+    background: #050505;                    /* 完全不透明 — 後ろを完全に隠す */
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 32px;
+    justify-content: center;                /* 画面中央に配置 */
+    gap: 22px;
+    padding: 32px 24px;
+    overflow-y: auto;                       /* 項目が多くて入りきらない場合のみスクロール */
     z-index: 899;
   }
 
@@ -1947,11 +1987,14 @@ html.js .reveal.is-visible {
   }
 
   .nav-links a {
-    font-size: 1rem;
+    font-size: 1.05rem;
+    font-weight: 500;
     letter-spacing: 0.14em;
+    padding: 8px 0;
   }
 
   .nav-cta {
+    margin-top: 8px;
     padding: 12px 32px !important;
   }
 
@@ -2023,6 +2066,10 @@ html.js .reveal.is-visible {
     grid-template-columns: 1fr;
     gap: 16px;
   }
+  /* 1カラム時は孤立回避のspan2を解除（残すと2列強制になる） */
+  .why-sub-grid > :last-child:nth-child(odd) {
+    grid-column: auto;
+  }
   .why-card-large {
     padding: 40px 28px;
   }
@@ -2061,6 +2108,10 @@ html.js .reveal.is-visible {
 
   .service-grid {
     grid-template-columns: 1fr;
+  }
+  /* 1カラム時は span2 を解除（残すと 7番目だけ別レイアウトになる） */
+  .service-card--span2 {
+    grid-column: auto;
   }
 
   .about-card {
