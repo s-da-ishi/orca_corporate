@@ -1,70 +1,72 @@
 # 合同会社ORCA コーポレートサイト
 
-SNS運用代行・採用支援サービス「りくるる」、地域PR事業「ふくのわ」を提供する合同会社ORCAのコーポレートサイト。
+SNS採用支援「りくるる」、福井の地域PR「ふくのわ」を紹介する静的コーポレートサイトです。
+HTML / CSS / Vanilla JavaScriptで構成し、ビルドは不要です。
+
+## ローカルで確認
+
+```sh
+python3 -m http.server 3333 --bind 127.0.0.1
+```
+
+http://127.0.0.1:3333/ を開きます。公開先は `CNAME` に記載の `fki-orca.com` です。
+GitHubの `main` ブランチからGitHub Pagesへ公開します。
+
+## 参考サイトの分析と反映
+
+参考: https://branding.4cs-ad.co.jp/ （2026-11-09に確認）
+
+| 要素 | 参考サイトの特徴 | ORCAでの実装 |
+| --- | --- | --- |
+| 色 | 赤・墨色・生成りを章ごとに切り替え | `--red: #d7141a` / `--ink: #101010` / `--paper: #f2f0ec` |
+| ファーストビュー | 画面全体の流動背景、中央の縦書き、左の英字、右下の情報 | WebGLによる赤い布・墨のような動き、3列の日本語、時刻・問い合わせ導線 |
+| 和文 | 明朝体、広い行間、少ない文字量 | Shippori Mincho B1、見出し・本文ともに明朝体 |
+| 英文 | 細いセリフ、大きな字間 | Cormorant Garamond、章番号等はJost |
+| 大見出し | 太いコンデンス体と手書きの重ね合わせ | Anton + Mrs Saint Delafield |
+| 余白 | 大きな画面余白、約6〜8%の左右マージン | 共通コンテナ87.5%、広い章間余白 |
+| ヘッダー | 筆記体ロゴ、丸いMENU、背景に合わせた色 | 筆記体のORCAワードマーク、反転ヘッダー |
+| ナビ | 最初は右上3列2段、以降は全画面メニュー | 同じ配置、英字のスライド・ブラーによるホバー |
+| 入場 | ブラー解除、下からの文字入場 | IntersectionObserverによる一度限りのreveal |
+| ビジュアル転換 | 赤の後に白黒のアートを挟む | シャチのSVG、赤い円と波紋、巨大な英字 |
+| 紹介 | 画面いっぱいのビジュアルと余白のある文章 | りくるる・ふくのわの左右交互レイアウト |
+| アプローチ | 明るい背景の横方向の章移動 | スクロール連動の3枚ギャラリー、前後ボタン |
+| 数値 | 大きい数字を中心に据える | 既存の最短1ヶ月・20社超の掲載情報を再構成 |
+| お問い合わせ | 大きな英字と強い余白、終章としてのCTA | CONTACT USから既存Formspreeフォームへ |
+| スマートフォン | 縦方向の構成へ組み替え | 縦書きヒーロー、1列レイアウト、アプローチも縦積み |
+
+参考サイト固有の写真、浮世絵の編集画像、ロゴ、文章、JavaScriptはコピーしていません。
+ORCAの企業情報と既存画像を使い、背景・シャチ・図形は独自に実装しています。
+参考サイトの3D空間移動や燃焼ワイプそのものではなく、ネイティブスクロール・ブラー・横移動で構成しています。
+旧 `CLAUDE.md` の黒・金のデザイン規約から、今回のユーザー指定の赤・白黒の方向へ変更しています。
 
 ## 構成
 
-- 静的サイト（HTML / CSS / Vanilla JavaScript）
-- ビルドツールなし
-- フォント: Inter / Noto Sans JP / Playfair Display（Google Fonts）
-- フォーム送信: [Formspree](https://formspree.io/)
+- `index.html`: 全セクションとフォーム
+- `style.css`: 共通デザイン、PC / モバイル、reduced-motion対応
+- `script.js`: WebGL、メニュー、時刻、表示演出、横スクロール、フォーム検証
+- `pages/contact-finish.html`: お問い合わせ完了ページ
+- `assets/profile.png`: 代表者写真
+- `assets/fukunowa-mock.png`: ユーザー提供Instagram画像
 
-## ファイル構成
+## 機能と確認事項
 
-```
-.
-├── index.html              # TOPページ
-├── style.css               # 全ページ共通スタイル
-├── script.js               # 全ページ共通スクリプト
-├── pages/
-│   └── contact-finish.html # お問い合わせ完了ページ
-├── assets/                 # 画像（profile.png / fukunowa-mock.png など）
-├── CLAUDE.md               # 設計ルール・コーディング規約
-└── README.md
-```
-
-## ローカル開発
-
-ビルド不要。任意の静的サーバで配信できます。
-
-```bash
-# Ruby が入っていれば
-ruby -E UTF-8 -run -e httpd -- -p 3333 .
-
-# Python 3
-python3 -m http.server 3333
-
-# Node (npx)
-npx serve -l 3333 .
-```
-
-ブラウザで `http://localhost:3333/` を開いて確認。
-
-## デプロイ前のチェック項目
-
-公開URLが決まったら以下を本番ドメインに差し替え:
-
-- [ ] `index.html` の `<link rel="canonical">`
-- [ ] `index.html` の `<meta property="og:url">`
-- [ ] `index.html` の `<meta property="og:image">` / `<meta name="twitter:image">`
-- [ ] `index.html` の JSON-LD 内 `"url"`
-
-### 画像差し替え
-
-- [ ] `assets/profile.png` … 代表者写真
-- [ ] `assets/fukunowa-mock.png` … ふくのわ Instagram モック
-- [ ] `assets/og-image.jpg` … OGP用画像（1200×630推奨）
-
-未配置の場合は `placehold.co` のフォールバックが自動表示されます。
-
-### Formspree
-
-`script.js` の `<form action>`（`index.html` 側）が `https://formspree.io/f/xaqvdkrn` を指しています。送信先は Formspree ダッシュボードで `info.orca1990@gmail.com` に設定済み。
-
-## 設計ルール
-
-新規ページや変更を加える際は **`CLAUDE.md`** を参照のこと。カラー、フォント、UIルール、コーディング規約、SEO/アクセシビリティチェックリストをまとめています。
+- メニューはネイティブdialog。フォーカス制御・Escapeでの閉じる操作に対応。
+- JavaScript無効時は、内容を通常の縦並びで表示。
+- `prefers-reduced-motion` では動きを止め、横スクロールも縦並びに変更。
+- WebGL非対応時はCSS背景を表示。画面外・非表示タブでは描画を停止。
+- FAQはネイティブdetailsで開閉。採用支援は「支援の流れを見る」から全画面ダイアログで5段階のフローと支援内容を表示。認知・興味はTikTokとInstagramの両アイコンを表示。
+- InstagramのURLは `https://www.instagram.com/fuku_nowa/` を保持。
+- Formspreeの送信先と完了ページ遷移を保持。検証では実メールの送信はしていません。
+- 既存OGP画像 `assets/og-image.jpg` は未配置です。公開用OGP画像は別途用意してください。
 
 ## ライセンス
 
 社内利用。無断転載・複製を禁じます。
+
+## 2026-11-09 フォーム未着の修正
+
+FormspreeのWorkflowで通知先 `info@fki-orca.com` と通知有効を確認。
+本日のテスト2件が `Honeypot field _gotcha is not empty` によりSpamへ振り分けられていた。
+画面外のテキスト入力 `_gotcha` を空のhiddenに変更し、正常な送信直前にも空文字に戻す。
+サーバー側のCAPTCHA・Formshieldは維持。誤判定されたテスト2件を正常な投稿へ戻し、1件の通知は開封状態を確認。ユーザーからも受信できた旨の確認済み。
+この修正はリニューアルと合わせて公開します。
